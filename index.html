@@ -2504,6 +2504,7 @@
   <!-- 文人与猫 · 入场独白 -->
   <div class="intro-gate" id="introGate">
     <div class="intro-shell">
+      <audio id="introBgmAudio" src="文人与猫-首页音乐.m4a" preload="auto" loop playsinline autoplay style="display:none;"></audio>
       <button class="intro-music-btn" id="introMusicToggle" type="button" onclick="toggleIntroMusic()" onpointerdown="event.stopPropagation()" aria-pressed="true" title="开启或关闭首页轻音乐">
         <span class="music-note" id="introMusicIcon">♫</span>
         <span id="introMusicLabel">音乐开启</span>
@@ -2978,6 +2979,8 @@
         <div class="chip" onclick="setWelcomePreset('幸福一家人食堂')">幸福一家人食堂</div>
       </div>
       <button class="cart-submit" style="width:100%;padding:11px;font-size:14.5px;margin-top:4px;" onclick="saveWelcomeKitchenName()">保存并进入厨房</button>
+      <button type="button" class="cal-nav-btn" style="width:100%;padding:9px;margin-top:9px;color:#B33A2F;border-color:#E7C2BC;font-size:11.5px;" onclick="clearCurrentUserDataAndRestart()">清除此用户的本机数据并重新开始</button>
+      <div style="font-size:10.5px;color:#9A8171;margin-top:5px;text-align:center;">只清除当前链接用户保存在本机的数据，不影响其他用户。</div>
     </div>
 
     <div id="welcome-join-pane" style="display:none;">
@@ -3018,6 +3021,7 @@
         <button class="cal-nav-btn" style="flex:1;padding:9px;" onclick="closeModal('familySyncModal')">关闭</button>
         <button class="cart-submit" style="flex:1;padding:9px;" onclick="importSyncPacketFromModal()">导入并同步订单</button>
       </div>
+      <button type="button" class="cal-nav-btn" style="width:100%;padding:9px;margin-top:10px;color:#B33A2F;border-color:#E7C2BC;font-size:11.5px;" onclick="clearCurrentUserDataAndRestart()">清除当前用户的本机数据</button>
     </div>
   </div>
 </div>
@@ -4067,15 +4071,20 @@
     return String(value || "guest").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48) || "guest";
   }
 
+  function createFreshUserUid(prefix = "user") {
+    const randomPart = (window.crypto && typeof window.crypto.randomUUID === "function")
+      ? window.crypto.randomUUID()
+      : `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    return `${prefix}_${randomPart}`;
+  }
+
   function resolveScopedStorageKey() {
     if (URL_USER_UID) return `${BASE_STORAGE_KEY}_user_${safeStorageScope(URL_USER_UID)}`;
 
     const visitorKey = `${BASE_STORAGE_KEY}_visitor_uid`;
     let visitorUid = localStorage.getItem(visitorKey);
     if (!visitorUid) {
-      visitorUid = (window.crypto && typeof window.crypto.randomUUID === "function")
-        ? window.crypto.randomUUID()
-        : `v_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      visitorUid = createFreshUserUid("visitor");
       localStorage.setItem(visitorKey, visitorUid);
       const scopedKey = `${BASE_STORAGE_KEY}_user_${safeStorageScope(visitorUid)}`;
       const legacyData = localStorage.getItem(BASE_STORAGE_KEY);
@@ -4493,7 +4502,6 @@
     }
 
     mergeBuiltInCatalogs();
-    loadSharedOrdersForKitchen();
     initSharedOrderChannel();
     initNightSkyEffects();
     refreshClosedNightQuote();
@@ -6181,6 +6189,23 @@
     checkAndDropDailyPostcard();
   }
 
+  function clearCurrentUserDataAndRestart() {
+    openAppConfirm("将清除当前链接用户保存在本机的点菜、订单、留言和设置，并生成一个全新的用户身份重新打开。此操作不可恢复。", () => {
+      try {
+        Object.keys(localStorage).forEach(key => {
+          if (key === STORAGE_KEY || key.startsWith(STORAGE_KEY + "_")) localStorage.removeItem(key);
+        });
+        localStorage.removeItem(getSharedOrderStorageKey());
+        if (!URL_USER_UID) localStorage.removeItem(BASE_STORAGE_KEY + "_visitor_uid");
+        if (sharedOrderChannel) sharedOrderChannel.close();
+      } catch (e) {}
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set("uid", createFreshUserUid("fresh"));
+      nextUrl.searchParams.delete("order");
+      window.location.replace(nextUrl.toString());
+    });
+  }
+
   function applyJoinCodeFromWelcome() {
     const raw = (document.getElementById("joinSyncCodeInput").value || "").trim();
     if (!raw) {
@@ -6382,7 +6407,8 @@
 
   function copyInviteLinkOnly() {
     const baseUrl = window.location.href.split("?")[0];
-    const inviteUrl = `${baseUrl}?fc=${encodeURIComponent(appState.familyCode || "8866")}&fn=${encodeURIComponent(appState.kitchenName)}`;
+    const freshUid = createFreshUserUid("guest");
+    const inviteUrl = `${baseUrl}?fc=${encodeURIComponent(appState.familyCode || "8866")}&fn=${encodeURIComponent(appState.kitchenName)}&uid=${encodeURIComponent(freshUid)}`;
     const msg = `欢迎来到【${appState.kitchenName}】，家庭码：${appState.familyCode || "8866"}，点击进入点餐：${inviteUrl}`;
     copyTextToClipboard(msg, "✅ 已复制专属邀请链接（携带家庭码参数，家人打开免建店）！");
   }
@@ -7068,67 +7094,66 @@
     if (closeIcon) closeIcon.textContent = introBgmPlaying ? "×" : "▶";
   }
 
+  function getIntroAudioElement() {
+    const audio = document.getElementById("introBgmAudio");
+    if (!audio) return null;
+    if (!getIntroAudioElement.bound) {
+      getIntroAudioElement.bound = true;
+      audio.addEventListener("play", () => {
+        introBgmPlaying = true;
+        updateIntroMusicButtonUI();
+      });
+      audio.addEventListener("pause", () => {
+        introBgmPlaying = false;
+        updateIntroMusicButtonUI();
+      });
+    }
+    return audio;
+  }
+
   function beginIntroMusicLoop() {
-    if (introBgmPlaying || introMusicMutedByUser) return;
-    introBgmPlaying = true;
-    updateIntroMusicButtonUI();
-    if (introBgmTimer) clearInterval(introBgmTimer);
-    const playPhrase = () => {
-      if (!introBgmPlaying) return;
-      const freq = INTRO_BGM_NOTES[introBgmStep % INTRO_BGM_NOTES.length];
-      playIntroAmbientNote(freq);
-      playIntroAmbientNote(freq / 2, 0.04);
-      introBgmStep += 1;
-    };
-    playPhrase();
-    introBgmTimer = setInterval(playPhrase, 1050);
+    if (introMusicMutedByUser) return updateIntroMusicButtonUI();
+    const audio = getIntroAudioElement();
+    if (!audio) return updateIntroMusicButtonUI();
+    audio.loop = true;
+    audio.volume = 0.58;
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        updateIntroMusicButtonUI();
+        bindIntroAudioUnlock();
+      });
+    }
   }
 
   function bindIntroAudioUnlock() {
     if (introUnlockBound) return;
     introUnlockBound = true;
     const unlock = () => {
-      if (!audioCtx || introMusicMutedByUser || document.getElementById("introGate")?.hidden) return;
-      audioCtx.resume().then(() => {
-        if (audioCtx.state === "running") beginIntroMusicLoop();
-        else updateIntroMusicButtonUI();
-      }).catch(() => updateIntroMusicButtonUI());
+      if (introMusicMutedByUser || document.getElementById("introGate")?.hidden) return;
+      beginIntroMusicLoop();
     };
     document.addEventListener("pointerdown", unlock, { once: true });
     document.addEventListener("keydown", unlock, { once: true });
   }
 
   function startIntroAmbientMusic() {
-    if (introMusicMutedByUser || introBgmPlaying) return updateIntroMusicButtonUI();
+    if (introMusicMutedByUser) return updateIntroMusicButtonUI();
     if (!startIntroAmbientMusic.weixinBound) {
       startIntroAmbientMusic.weixinBound = true;
       document.addEventListener("WeixinJSBridgeReady", () => {
-        if (!introMusicMutedByUser) startIntroAmbientMusic();
+        if (!introMusicMutedByUser) beginIntroMusicLoop();
       }, { once: true });
     }
-    const ctx = ensureAudioContext();
-    if (!ctx) return updateIntroMusicButtonUI();
-    if (ctx.state === "running") {
-      beginIntroMusicLoop();
-      return;
-    }
-    ctx.resume().then(() => {
-      if (ctx.state === "running") beginIntroMusicLoop();
-      else {
-        updateIntroMusicButtonUI();
-        bindIntroAudioUnlock();
-      }
-    }).catch(() => {
-      updateIntroMusicButtonUI();
-      bindIntroAudioUnlock();
-    });
+    beginIntroMusicLoop();
+    bindIntroAudioUnlock();
     updateIntroMusicButtonUI();
   }
 
   function stopIntroAmbientMusic() {
+    const audio = getIntroAudioElement();
+    if (audio) audio.pause();
     introBgmPlaying = false;
-    if (introBgmTimer) clearInterval(introBgmTimer);
-    introBgmTimer = null;
     updateIntroMusicButtonUI();
   }
 
@@ -7139,7 +7164,7 @@
       return;
     }
     introMusicMutedByUser = false;
-    startIntroAmbientMusic();
+    beginIntroMusicLoop();
   }
 
   function playGentlePianoNote(freq) {
@@ -8026,7 +8051,7 @@
   function copyFriendInviteLink(memberName) {
     const baseUrl = window.location.href.split("?")[0];
     const member = (appState.members || []).find(m => m.name === memberName);
-    const userUid = member?.id || `guest_${Date.now()}`;
+    const userUid = createFreshUserUid(member?.id || "guest");
     const inviteUrl = `${baseUrl}?fc=${encodeURIComponent(appState.familyCode || "8866")}&fn=${encodeURIComponent(appState.kitchenName)}&role=${encodeURIComponent(memberName)}&uid=${encodeURIComponent(userUid)}`;
     const pkt = buildFamilySyncPacket();
     const msg = `欢迎【${memberName}】来【${appState.kitchenName}】点餐！\n专属点餐链接：${inviteUrl}\n（若微信直接打开本地文件，可复制下方同步口令进厨房点菜与评价）：\n${pkt}`;
