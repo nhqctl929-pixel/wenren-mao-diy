@@ -563,7 +563,7 @@
     }
 
     /* 主体页面 */
-    .tab-page { display: none; flex: 1; padding-bottom: 125px; }
+    .tab-page { display: none; flex: 1; padding-bottom: calc(125px + env(safe-area-inset-bottom)); }
     .tab-page.active { display: flex; flex-direction: column; }
 
     /* 左侧大类目 + 右侧横向小类目 */
@@ -661,7 +661,7 @@
       width: 100%;
       min-height: 0;
       overflow-y: auto;
-      padding: 10px 12px 115px;
+      padding: 10px 12px calc(115px + env(safe-area-inset-bottom));
     }
     .section-heading {
       font-size: 13px;
@@ -783,6 +783,11 @@
       border-color: #E9AAA0;
       background: rgba(255,238,235,0.9);
     }
+    .spice-badge.sweet {
+      color: #8A5A33;
+      border-color: #E6C49D;
+      background: rgba(255,247,232,0.9);
+    }
     .like-badge {
       font-size: 10px;
       padding: 1px 6px;
@@ -871,7 +876,7 @@
     /* 底部悬浮购物车条 */
     .cart-bar {
       position: fixed;
-      bottom: 62px;
+      bottom: calc(62px + env(safe-area-inset-bottom));
       width: calc(100% - 24px);
       max-width: 456px;
       left: 50%;
@@ -901,15 +906,20 @@
 
     /* 底部主导航 */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
+      position: fixed !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: 0 !important;
       width: 100%;
       max-width: 480px;
-      height: 58px;
+      height: calc(58px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      transform: translateX(-50%);
       background: #FFFDF9;
       border-top: 1px solid var(--border-soft);
       display: flex;
       z-index: 45;
+      box-sizing: border-box;
     }
     .nav-item {
       flex: 1;
@@ -3328,7 +3338,7 @@
     <div style="display:flex;gap:8px;margin-top:10px;">
       <div style="flex:1;">
         <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px;">所属菜系：</div>
-        <select id="newDishCat" class="select-box" onchange="updateSubcategorySelect('newDishCat', 'newDishSubcat', false)"></select>
+        <select id="newDishCat" class="select-box" onchange="updateSubcategorySelect('newDishCat', 'newDishSubcat', false);updateDishFlavorControl('newDishCat', 'newDishSpiceLevel', 'newDishFlavorLabel')"></select>
       </div>
       <div style="width:112px;">
         <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px;">食材成本(元)：</div>
@@ -3364,7 +3374,7 @@
     <div style="font-size:12px;color:var(--text-sub);margin:10px 0 4px;">一句话介绍/主要食材：</div>
     <input type="text" id="newDishDesc" class="input-box" placeholder="例如：鲜嫩滑爽，微酸微辣超开胃" />
 
-    <div style="font-size:12px;color:var(--text-sub);margin:10px 0 4px;">大厨默认辣度：</div>
+    <div id="newDishFlavorLabel" style="font-size:12px;color:var(--text-sub);margin:10px 0 4px;">大厨默认辣度：</div>
     <select id="newDishSpiceLevel" class="select-box">
       <option value="0">不辣</option>
       <option value="1">微辣</option>
@@ -3386,13 +3396,13 @@
 <!-- 大厨编辑菜品价格/图片弹窗 -->
 <div class="modal-mask center-modal" id="editDishModal" onclick="closeModal('editDishModal')">
   <div class="welcome-card" onclick="event.stopPropagation()">
-    <h3 style="font-size:17px;margin-bottom:10px;">修改菜品价格、辣度与图片</h3>
+    <h3 style="font-size:17px;margin-bottom:10px;">修改菜品价格、口味与图片</h3>
     <div style="font-size:13px;font-weight:700;color:var(--text-main);margin-bottom:8px;" id="editDishTitleLabel">菜品名称</div>
 
     <div style="display:flex;gap:8px;margin-bottom:10px;">
       <div style="flex:1;">
         <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px;">大类目：</div>
-        <select id="editDishCatSelect" class="select-box" onchange="updateSubcategorySelect('editDishCatSelect', 'editDishSubcatSelect', false)"></select>
+        <select id="editDishCatSelect" class="select-box" onchange="updateSubcategorySelect('editDishCatSelect', 'editDishSubcatSelect', false);updateDishFlavorControl('editDishCatSelect', 'editDishSpiceLevel', 'editDishFlavorLabel')"></select>
       </div>
       <div style="flex:1;">
         <div style="font-size:12px;color:var(--text-sub);margin-bottom:4px;">小类目：</div>
@@ -3406,7 +3416,7 @@
     <div style="font-size:12px;color:var(--text-sub);margin:10px 0 4px;">菜品小标签：</div>
     <input type="text" id="editDishTagInput" class="input-box" placeholder="例如：招牌必点" />
 
-    <div style="font-size:12px;color:var(--text-sub);margin:10px 0 4px;">大厨默认辣度：</div>
+    <div id="editDishFlavorLabel" style="font-size:12px;color:var(--text-sub);margin:10px 0 4px;">大厨默认辣度：</div>
     <select id="editDishSpiceLevel" class="select-box">
       <option value="0">不辣</option>
       <option value="1">微辣</option>
@@ -3538,7 +3548,7 @@
     </div>
     <p style="font-size:12px;color:var(--text-sub);margin-top:4px;" id="specDishDesc"></p>
 
-    <div style="margin-top:14px;font-size:13px;font-weight:700;">辣度选择</div>
+    <div id="specFlavorTitle" style="margin-top:14px;font-size:13px;font-weight:700;">辣度选择</div>
     <div class="chip-group" id="spiceChips">
       <div class="chip" data-level="0" onclick="selectSpiceChip(this)">🌿 不辣</div>
       <div class="chip" data-level="1" onclick="selectSpiceChip(this)">🌶️ 微辣</div>
@@ -4049,8 +4059,37 @@
   // =========================================================================
   // 4. 本地持久化状态、四季天气、随机冰箱播报与家庭码同步引擎
   // =========================================================================
-  const STORAGE_KEY = "family_kitchen_local_v16";
+  const BASE_STORAGE_KEY = "family_kitchen_local_v16";
   const PREV_STORAGE_KEY = "family_kitchen_local_v14";
+  const URL_USER_UID = new URLSearchParams(window.location.search).get("uid") || "";
+
+  function safeStorageScope(value) {
+    return String(value || "guest").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48) || "guest";
+  }
+
+  function resolveScopedStorageKey() {
+    if (URL_USER_UID) return `${BASE_STORAGE_KEY}_user_${safeStorageScope(URL_USER_UID)}`;
+
+    const visitorKey = `${BASE_STORAGE_KEY}_visitor_uid`;
+    let visitorUid = localStorage.getItem(visitorKey);
+    if (!visitorUid) {
+      visitorUid = (window.crypto && typeof window.crypto.randomUUID === "function")
+        ? window.crypto.randomUUID()
+        : `v_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(visitorKey, visitorUid);
+      const scopedKey = `${BASE_STORAGE_KEY}_user_${safeStorageScope(visitorUid)}`;
+      const legacyData = localStorage.getItem(BASE_STORAGE_KEY);
+      if (legacyData && !localStorage.getItem(scopedKey)) {
+        localStorage.setItem(scopedKey, legacyData);
+        if (localStorage.getItem(BASE_STORAGE_KEY + "_named") === "1") {
+          localStorage.setItem(scopedKey + "_named", "1");
+        }
+      }
+    }
+    return `${BASE_STORAGE_KEY}_user_${safeStorageScope(visitorUid)}`;
+  }
+
+  const STORAGE_KEY = resolveScopedStorageKey();
 
   const DEFAULT_EXPENSE_CATEGORIES = ["餐饮美食", "宠物开销", "零食饮料", "居家日用", "外出游玩/聚餐"];
 
@@ -4296,6 +4335,8 @@
         soldOut: !!ex.soldOut,
         featured: ex.featured !== undefined ? ex.featured : base.featured,
         spiceLevel: ex.spiceLevel !== undefined ? normalizeSpiceLevel(ex.spiceLevel) : base.spiceLevel,
+        flavorLevel: ex.flavorLevel !== undefined ? normalizeSpiceLevel(ex.flavorLevel) : base.flavorLevel,
+        flavorMode: ex.flavorMode || base.flavorMode || "",
         subcat: ex.subcat || base.subcat || "",
         customImg: ex.customImg || ""
       };
@@ -4376,7 +4417,7 @@
       try {
         appState = { ...appState, ...JSON.parse(cached) };
       } catch (e) {}
-    } else {
+    } else if (!URL_USER_UID) {
       const legacy = localStorage.getItem(PREV_STORAGE_KEY);
       if (legacy) {
         try {
@@ -4434,6 +4475,7 @@
         const incOrder = decodeSyncPayload(sharedOrderB64);
         if (incOrder && incOrder.id && !appState.orders.some(o => o.id === incOrder.id)) {
           appState.orders.unshift(incOrder);
+          saveSharedOrderSnapshot(incOrder);
           appState.chefHasNewOrder = true;
           if (incOrder.by && !appState.members.some(m => m.name === incOrder.by)) {
             appState.members.splice(Math.max(0, appState.members.length - 1), 0, {
@@ -4451,6 +4493,8 @@
     }
 
     mergeBuiltInCatalogs();
+    loadSharedOrdersForKitchen();
+    initSharedOrderChannel();
     initNightSkyEffects();
     refreshClosedNightQuote();
     initSelectOptions();
@@ -4764,6 +4808,7 @@
   }
 
   const SPICE_LABELS = ["不辣", "微辣", "中辣", "重辣"];
+  const SWEET_LABELS = ["无糖", "微甜", "适中", "香甜"];
   const DEFAULT_DISH_SPICE_LEVELS = {
     d1: 2,
     d2: 2,
@@ -4781,19 +4826,70 @@
     return Number.isFinite(n) ? Math.max(0, Math.min(3, Math.round(n))) : 0;
   }
 
-  function getDishSpiceLevel(dish) {
+  function getDishFlavorMode(dishOrCategory) {
+    if (typeof dishOrCategory === "string") {
+      return /甜|糖水|蛋糕|烘焙|布丁|冰品|甜点|糖果|^饮品$|茶饮/.test(dishOrCategory) ? "sweet" : "spicy";
+    }
+    const category = dishOrCategory?.cat || "";
+    const name = dishOrCategory?.name || "";
+    const subcat = dishOrCategory?.subcat || "";
+    if (subcat === "饮品" || /豆浆|柠檬茶|奶茶|咖啡|果汁|汽水|气泡水|茶饮|饮品/.test(name)) return "sweet";
+    return /甜|糖水|蛋糕|烘焙|布丁|冰品|甜点|糖果/.test(`${category} ${name} ${subcat}`) ? "sweet" : "spicy";
+  }
+
+  function getFlavorLabels(mode) {
+    return mode === "sweet" ? SWEET_LABELS : SPICE_LABELS;
+  }
+
+  function getDishFlavorLevel(dish) {
+    if (dish && dish.flavorLevel !== undefined && dish.flavorLevel !== null) return normalizeSpiceLevel(dish.flavorLevel);
     if (dish && dish.spiceLevel !== undefined && dish.spiceLevel !== null) return normalizeSpiceLevel(dish.spiceLevel);
+    if (getDishFlavorMode(dish) === "sweet") return 2;
     return DEFAULT_DISH_SPICE_LEVELS[dish?.id] ?? 0;
   }
 
-  function getSpiceLabel(level) {
-    return SPICE_LABELS[normalizeSpiceLevel(level)];
+  function getDishSpiceLevel(dish) {
+    return getDishFlavorLevel(dish);
   }
 
-  function renderSpiceBadge(level) {
+  function getFlavorLabel(level, mode = "spicy") {
+    return getFlavorLabels(mode)[normalizeSpiceLevel(level)];
+  }
+
+  function getSpiceLabel(level, mode = "spicy") {
+    return getFlavorLabel(level, mode);
+  }
+
+  function renderSpiceBadge(level, mode = "spicy") {
     const normalized = normalizeSpiceLevel(level);
-    const pepper = normalized === 0 ? "🌿" : "🌶️".repeat(normalized);
-    return `<span class="spice-badge level-${normalized}">${pepper} ${getSpiceLabel(normalized)}</span>`;
+    const icon = mode === "sweet"
+      ? (normalized === 0 ? "○" : "🍬")
+      : (normalized === 0 ? "🌿" : "🌶️".repeat(normalized));
+    return `<span class="spice-badge level-${normalized} ${mode === "sweet" ? "sweet" : ""}">${icon} ${getFlavorLabel(normalized, mode)}</span>`;
+  }
+
+  function getFlavorModeForCartItem(item) {
+    if (item?.flavorMode) return item.flavorMode;
+    const dish = appState.dishes.find(d => d.id === item?.dishId || d.name === item?.name);
+    return getDishFlavorMode(dish || item?.name || "");
+  }
+
+  function updateDishFlavorControl(catSelectId, levelSelectId, labelId) {
+    const cat = document.getElementById(catSelectId)?.value || "";
+    const select = document.getElementById(levelSelectId);
+    const label = document.getElementById(labelId);
+    if (!select) return;
+    const mode = getDishFlavorMode(cat);
+    const labels = getFlavorLabels(mode);
+    const previousMode = select.dataset.mode || "";
+    const previous = Number(select.value);
+    select.innerHTML = labels.map((name, idx) => `<option value="${idx}">${name}</option>`).join("");
+    select.dataset.mode = mode;
+    const nextValue = previousMode && previousMode !== mode
+      ? (mode === "sweet" ? 2 : 0)
+      : (Number.isFinite(previous) ? previous : (mode === "sweet" ? 2 : 0));
+    select.value = String(nextValue);
+    if (label) label.textContent = mode === "sweet" ? "大厨默认甜度：" : "大厨默认辣度：";
   }
 
   function selectSpiceChip(el) {
@@ -5027,7 +5123,7 @@
               <div class="food-title-row">
                 <span class="food-name">${dish.name}</span>
                 ${dish.soldOut ? `<span class="soldout-tag">今日售罄</span>` : (dish.tag ? `<span class="pill-tag">${dish.tag}</span>` : "")}
-                ${renderSpiceBadge(getDishSpiceLevel(dish))}
+                ${renderSpiceBadge(getDishFlavorLevel(dish), getDishFlavorMode(dish))}
                 ${whoList.map(w => renderWhoAvatarChip(w)).join("")}
               </div>
               <div class="food-desc">${dish.desc}</div>
@@ -5285,7 +5381,7 @@
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:8px;">
                   <div>
                     <strong>${it.name}</strong> ×${it.qty}
-                    <div style="font-size:11px;color:var(--text-sub);">口味：${it.taste}｜辣度：${getSpiceLabel(it.spiceLevel)}${it.helpers.length ? '｜帮厨：' + it.helpers.join('、') : ''}</div>
+                    <div style="font-size:11px;color:var(--text-sub);">口味：${it.taste}｜${getFlavorModeForCartItem(it) === "sweet" ? "甜度" : "辣度"}：${getFlavorLabel(it.spiceLevel, getFlavorModeForCartItem(it))}${it.helpers.length ? '｜帮厨：' + it.helpers.join('、') : ''}</div>
                   </div>
                   <div style="display:flex;align-items:center;gap:6px;">
                     ${!isChef
@@ -5356,8 +5452,8 @@
           <div style="min-width:0;">
             <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${d.name}</div>
             <div style="font-size:11px;color:var(--text-sub);margin-top:2px;">
-              ${d.cat} / ${getDishSubcategory(d)} · 辣度 ${getSpiceLabel(getDishSpiceLevel(d))} · 成本 <span style="color:var(--primary);font-weight:700;">¥${d.price}</span>
-              <button class="mini-edit-btn" onclick="openEditDishModal('${d.id}')">改价/辣度</button>
+              ${d.cat} / ${getDishSubcategory(d)} · ${getDishFlavorMode(d) === "sweet" ? "甜度" : "辣度"} ${getFlavorLabel(getDishFlavorLevel(d), getDishFlavorMode(d))} · 成本 <span style="color:var(--primary);font-weight:700;">¥${d.price}</span>
+              <button class="mini-edit-btn" onclick="openEditDishModal('${d.id}')">改价/口味</button>
             </div>
           </div>
         </div>
@@ -5444,9 +5540,10 @@
     catSelect.innerHTML = getMenuCategories().map(cat => `<option value="${escapeHTML(cat)}">${escapeHTML(cat)}</option>`).join("");
     catSelect.value = d.cat;
     updateSubcategorySelect("editDishCatSelect", "editDishSubcatSelect", false, getDishSubcategory(d));
+    updateDishFlavorControl("editDishCatSelect", "editDishSpiceLevel", "editDishFlavorLabel");
     document.getElementById("editDishPriceInput").value = d.price;
     document.getElementById("editDishTagInput").value = d.tag || "";
-    document.getElementById("editDishSpiceLevel").value = String(getDishSpiceLevel(d));
+    document.getElementById("editDishSpiceLevel").value = String(getDishFlavorLevel(d));
     document.getElementById("editDishUploadPreview").innerHTML = renderVisualBox(d);
     document.getElementById("editDishImageInput").value = "";
     document.getElementById("editDishModal").classList.add("show");
@@ -5462,9 +5559,11 @@
     }
     d.price = num;
     d.tag = (document.getElementById("editDishTagInput").value || "").trim();
-    d.spiceLevel = normalizeSpiceLevel(document.getElementById("editDishSpiceLevel").value);
     d.cat = document.getElementById("editDishCatSelect").value || d.cat;
     d.subcat = document.getElementById("editDishSubcatSelect").value || "其他";
+    d.flavorLevel = normalizeSpiceLevel(document.getElementById("editDishSpiceLevel").value);
+    d.flavorMode = getDishFlavorMode(d);
+    d.spiceLevel = d.flavorLevel;
     ensureSubcategoryRegistered(d.cat, d.subcat, false);
     if (pendingEditDishImg) d.customImg = pendingEditDishImg;
     closeModal("editDishModal");
@@ -5528,8 +5627,8 @@
     document.getElementById("newDishName").value = "";
     document.getElementById("newDishPrice").value = "";
     document.getElementById("newDishTag").value = "大厨新菜";
-    document.getElementById("newDishSpiceLevel").value = "0";
     updateSubcategorySelect("newDishCat", "newDishSubcat", false);
+    updateDishFlavorControl("newDishCat", "newDishSpiceLevel", "newDishFlavorLabel");
     document.getElementById("newDishDesc").value = "";
     document.getElementById("newDishFeatured").checked = false;
     document.getElementById("addDishModal").classList.add("show");
@@ -5544,7 +5643,7 @@
     const art = document.getElementById("newDishArt").value;
     const desc = (document.getElementById("newDishDesc").value || "").trim() || "大厨现点现做家常好味道";
     const featured = document.getElementById("newDishFeatured").checked;
-    const spiceLevel = normalizeSpiceLevel(document.getElementById("newDishSpiceLevel").value);
+    const flavorLevel = normalizeSpiceLevel(document.getElementById("newDishSpiceLevel").value);
 
     if (!name || isNaN(price) || price < 0) {
       alert("请填写完整的菜品名称和合理的食材成本价~");
@@ -5563,7 +5662,9 @@
       tag,
       price,
       desc,
-      spiceLevel,
+      flavorLevel,
+      flavorMode: getDishFlavorMode({ cat, name, subcat }),
+      spiceLevel: flavorLevel,
       ingredients: []
     };
     newDish.art = createUniqueCatalogArt(newDish, art, "dish");
@@ -6286,6 +6387,73 @@
     copyTextToClipboard(msg, "✅ 已复制专属邀请链接（携带家庭码参数，家人打开免建店）！");
   }
 
+  let sharedOrderChannel = null;
+
+  function getSharedOrderStorageKey() {
+    return `${BASE_STORAGE_KEY}_shared_orders_${safeStorageScope(appState.familyCode || "default")}`;
+  }
+
+  function mergeSharedOrder(sharedOrder, notify = false) {
+    if (!sharedOrder?.id) return;
+    const existing = appState.orders.find(order => order.id === sharedOrder.id);
+    if (!existing) {
+      appState.orders.unshift(JSON.parse(JSON.stringify(sharedOrder)));
+      if (isCurrentChef() && sharedOrder.status === "pending") appState.chefHasNewOrder = true;
+    } else {
+      existing.status = sharedOrder.status || existing.status;
+      existing.foodCost = sharedOrder.foodCost ?? existing.foodCost;
+      existing.feeCost = sharedOrder.feeCost ?? existing.feeCost;
+      existing.total = sharedOrder.total ?? existing.total;
+      existing.items = sharedOrder.items || existing.items;
+      existing.likedItems = sharedOrder.likedItems || existing.likedItems;
+      existing.review = sharedOrder.review || existing.review;
+      if (sharedOrder.familyStatusNotice) existing.familyStatusNotice = sharedOrder.familyStatusNotice;
+    }
+    appState.orders.sort((a, b) => String(b.id).localeCompare(String(a.id)));
+    if (notify) saveState();
+  }
+
+  function saveSharedOrderSnapshot(order) {
+    if (!order?.id) return;
+    try {
+      const key = getSharedOrderStorageKey();
+      const items = JSON.parse(localStorage.getItem(key) || "[]");
+      const map = new Map((Array.isArray(items) ? items : []).map(item => [item.id, item]));
+      map.set(order.id, JSON.parse(JSON.stringify(order)));
+      const next = Array.from(map.values()).slice(-80);
+      localStorage.setItem(key, JSON.stringify(next));
+      if (sharedOrderChannel) {
+        sharedOrderChannel.postMessage({ familyCode: appState.familyCode || "default", order });
+      }
+    } catch (e) {}
+  }
+
+  function loadSharedOrdersForKitchen() {
+    try {
+      const items = JSON.parse(localStorage.getItem(getSharedOrderStorageKey()) || "[]");
+      if (Array.isArray(items)) items.forEach(order => mergeSharedOrder(order, false));
+    } catch (e) {}
+  }
+
+  function initSharedOrderChannel() {
+    try {
+      window.addEventListener("storage", event => {
+        if (event.key !== getSharedOrderStorageKey() || !event.newValue) return;
+        try {
+          const items = JSON.parse(event.newValue);
+          if (Array.isArray(items)) items.forEach(order => mergeSharedOrder(order, true));
+        } catch (e) {}
+      });
+      if (!("BroadcastChannel" in window)) return;
+      sharedOrderChannel = new BroadcastChannel(`wenren_cats_orders_${safeStorageScope(appState.familyCode || "default")}`);
+      sharedOrderChannel.onmessage = event => {
+        const data = event.data;
+        if (data?.familyCode && data.familyCode !== (appState.familyCode || "default")) return;
+        if (data?.order) mergeSharedOrder(data.order, true);
+      };
+    } catch (e) {}
+  }
+
   function importSyncPacketFromModal() {
     const raw = (document.getElementById("modalImportSyncInput").value || "").trim();
     if (!raw) {
@@ -6299,6 +6467,31 @@
     }
   }
 
+  function getUnseenFamilyOrderUpdates() {
+    if (isCurrentChef()) return [];
+    return (appState.orders || []).filter(order =>
+      order.familyStatusNotice &&
+      ["cooking", "done"].includes(order.familyStatusNotice.status) &&
+      !(order.familyStatusNotice.seenBy || []).includes(currentRole)
+    );
+  }
+
+  function markFamilyOrderUpdatesSeen() {
+    if (isCurrentChef()) return;
+    let changed = false;
+    (appState.orders || []).forEach(order => {
+      if (!order.familyStatusNotice) return;
+      if (!Array.isArray(order.familyStatusNotice.seenBy)) order.familyStatusNotice.seenBy = [];
+      if (!order.familyStatusNotice.seenBy.includes(currentRole)) {
+        order.familyStatusNotice.seenBy.push(currentRole);
+        changed = true;
+      }
+    });
+    if (changed) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+  }
+
   function renderChefAlertIndicators() {
     const isChef = isCurrentChef();
     const navDot = document.getElementById("ordersNavRedDot");
@@ -6307,9 +6500,10 @@
 
     const hasOrderAlert = isChef && !!appState.chefHasNewOrder;
     const revInfo = isChef ? appState.chefNewReviewInfo : null;
+    const hasFamilyStatusAlert = !isChef && getUnseenFamilyOrderUpdates().length > 0;
 
     if (navDot) {
-      navDot.style.display = (hasOrderAlert || !!revInfo) ? "block" : "none";
+      navDot.style.display = (hasOrderAlert || !!revInfo || hasFamilyStatusAlert) ? "block" : "none";
     }
     if (topRevBanner) {
       if (revInfo && currentTab !== "orders") {
@@ -6342,6 +6536,8 @@
     if (tab === "orders" && isCurrentChef()) {
       appState.chefHasNewOrder = false;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    } else if (tab === "orders") {
+      markFamilyOrderUpdatesSeen();
     }
     document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
     document.getElementById("page-" + tab).classList.add("active");
@@ -6355,6 +6551,8 @@
     if (isCurrentChef() && currentTab === "orders") {
       appState.chefHasNewOrder = false;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    } else if (!isCurrentChef() && currentTab === "orders") {
+      markFamilyOrderUpdatesSeen();
     }
     document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
@@ -6463,7 +6661,16 @@
     if (!selectedDishForModal || selectedDishForModal.soldOut) return;
     document.getElementById("specDishName").textContent = selectedDishForModal.name;
     document.getElementById("specDishDesc").textContent = selectedDishForModal.desc;
-    const defaultSpice = getDishSpiceLevel(selectedDishForModal);
+    const flavorMode = getDishFlavorMode(selectedDishForModal);
+    const flavorLabels = getFlavorLabels(flavorMode);
+    document.getElementById("specFlavorTitle").textContent = flavorMode === "sweet" ? "甜度选择" : "辣度选择";
+    document.getElementById("spiceChips").innerHTML = flavorLabels.map((label, level) => {
+      const icon = flavorMode === "sweet"
+        ? (level === 0 ? "○" : "🍬")
+        : (level === 0 ? "🌿" : "🌶️".repeat(level));
+      return `<div class="chip" data-level="${level}" onclick="selectSpiceChip(this)">${icon} ${label}</div>`;
+    }).join("");
+    const defaultSpice = getDishFlavorLevel(selectedDishForModal);
     document.querySelectorAll("#spiceChips .chip").forEach(chip => {
       chip.classList.toggle("selected", Number(chip.dataset.level) === defaultSpice);
     });
@@ -6478,11 +6685,12 @@
   function confirmAddDish() {
     if (!selectedDishForModal) return;
     const taste = document.querySelector("#tasteChips .chip.selected")?.textContent || "正常家常味";
-    const spiceLevel = normalizeSpiceLevel(document.querySelector("#spiceChips .chip.selected")?.dataset.level ?? getDishSpiceLevel(selectedDishForModal));
+    const flavorMode = getDishFlavorMode(selectedDishForModal);
+    const spiceLevel = normalizeSpiceLevel(document.querySelector("#spiceChips .chip.selected")?.dataset.level ?? getDishFlavorLevel(selectedDishForModal));
     const helpers = [...document.querySelectorAll("#helperChips .chip.selected")].map(c => c.textContent);
 
     const existing = appState.cart.find(
-      i => i.dishId === selectedDishForModal.id && i.taste === taste && normalizeSpiceLevel(i.spiceLevel) === spiceLevel && i.addedBy === currentRole
+      i => i.dishId === selectedDishForModal.id && i.taste === taste && normalizeSpiceLevel(i.spiceLevel) === spiceLevel && getFlavorModeForCartItem(i) === flavorMode && i.addedBy === currentRole
     );
     if (existing) {
       existing.qty += 1;
@@ -6496,6 +6704,7 @@
         qty: 1,
         taste,
         spiceLevel,
+        flavorMode,
         helpers,
         addedBy: currentRole
       });
@@ -6624,7 +6833,7 @@
           <div class="grocery-row">
             <div>
               <strong>${item.name}</strong> ×${item.qty} ${renderWhoAvatarChip(item.addedBy)}
-              <div style="font-size:11px;color:var(--text-sub);">口味：${item.taste}｜辣度：${getSpiceLabel(item.spiceLevel)}${item.helpers.length ? '｜' + item.helpers.join('、') : ''}</div>
+              <div style="font-size:11px;color:var(--text-sub);">口味：${item.taste}｜${getFlavorModeForCartItem(item) === "sweet" ? "甜度" : "辣度"}：${getFlavorLabel(item.spiceLevel, getFlavorModeForCartItem(item))}${item.helpers.length ? '｜' + item.helpers.join('、') : ''}</div>
             </div>
             <span style="color:var(--primary);font-weight:700;">¥${(item.price * item.qty).toFixed(1)}</span>
           </div>
@@ -6752,6 +6961,7 @@
       review: null
     });
     appState.chefHasNewOrder = true;
+    saveSharedOrderSnapshot(appState.orders[0]);
     appState.cart = [];
     selectedDateStr = todayStr;
     closeModal("drawerModal");
@@ -6771,7 +6981,17 @@
     const order = appState.orders.find(o => o.id === orderId);
     if (order) {
       order.status = nextStatus;
+      if (nextStatus === "cooking" || nextStatus === "done") {
+        const now = new Date();
+        order.familyStatusNotice = {
+          status: nextStatus,
+          at: `${getTodayStr()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+          by: getChefMemberName(),
+          seenBy: []
+        };
+      }
       saveState();
+      saveSharedOrderSnapshot(appState.orders[0]);
     }
   }
 
@@ -6880,6 +7100,12 @@
 
   function startIntroAmbientMusic() {
     if (introMusicMutedByUser || introBgmPlaying) return updateIntroMusicButtonUI();
+    if (!startIntroAmbientMusic.weixinBound) {
+      startIntroAmbientMusic.weixinBound = true;
+      document.addEventListener("WeixinJSBridgeReady", () => {
+        if (!introMusicMutedByUser) startIntroAmbientMusic();
+      }, { once: true });
+    }
     const ctx = ensureAudioContext();
     if (!ctx) return updateIntroMusicButtonUI();
     if (ctx.state === "running") {
@@ -7152,9 +7378,10 @@
     }
     if (lastWheelCombo.length === 0) return;
     lastWheelCombo.forEach(dish => {
-      const defaultSpice = getDishSpiceLevel(dish);
+      const defaultSpice = getDishFlavorLevel(dish);
+      const flavorMode = getDishFlavorMode(dish);
       const existing = appState.cart.find(
-        i => i.dishId === dish.id && i.taste === "正常家常味" && normalizeSpiceLevel(i.spiceLevel) === defaultSpice && i.addedBy === currentRole
+        i => i.dishId === dish.id && i.taste === "正常家常味" && normalizeSpiceLevel(i.spiceLevel) === defaultSpice && getFlavorModeForCartItem(i) === flavorMode && i.addedBy === currentRole
       );
       if (existing) {
         existing.qty += 1;
@@ -7167,6 +7394,7 @@
           qty: 1,
           taste: "正常家常味",
           spiceLevel: defaultSpice,
+          flavorMode,
           helpers: [],
           addedBy: currentRole
         });
@@ -7797,7 +8025,9 @@
 
   function copyFriendInviteLink(memberName) {
     const baseUrl = window.location.href.split("?")[0];
-    const inviteUrl = `${baseUrl}?fc=${encodeURIComponent(appState.familyCode || "8866")}&fn=${encodeURIComponent(appState.kitchenName)}&role=${encodeURIComponent(memberName)}`;
+    const member = (appState.members || []).find(m => m.name === memberName);
+    const userUid = member?.id || `guest_${Date.now()}`;
+    const inviteUrl = `${baseUrl}?fc=${encodeURIComponent(appState.familyCode || "8866")}&fn=${encodeURIComponent(appState.kitchenName)}&role=${encodeURIComponent(memberName)}&uid=${encodeURIComponent(userUid)}`;
     const pkt = buildFamilySyncPacket();
     const msg = `欢迎【${memberName}】来【${appState.kitchenName}】点餐！\n专属点餐链接：${inviteUrl}\n（若微信直接打开本地文件，可复制下方同步口令进厨房点菜与评价）：\n${pkt}`;
     copyTextToClipboard(msg, `✅ 已复制【${memberName}】的专属点餐邀请链接与同步口令，快发给TA吧！`);
@@ -7883,7 +8113,8 @@
       ctx.fillStyle = "#7A6E65";
       ctx.font = "11.5px -apple-system, PingFang SC, sans-serif";
       const helperStr = it.helpers && it.helpers.length ? ` ｜ 帮厨：${it.helpers.join("、")}` : "";
-      ctx.fillText(`口味：${it.taste}｜辣度：${getSpiceLabel(it.spiceLevel)}${helperStr}`, 34, y + 18);
+      const itemFlavorMode = getFlavorModeForCartItem(it);
+      ctx.fillText(`口味：${it.taste}｜${itemFlavorMode === "sweet" ? "甜度" : "辣度"}：${getFlavorLabel(it.spiceLevel, itemFlavorMode)}${helperStr}`, 34, y + 18);
 
       y += 50;
     });
@@ -7942,7 +8173,8 @@
 
     const dishLines = order.items.map((it, i) => {
       const hStr = it.helpers && it.helpers.length ? `（${it.helpers.join("、")}）` : "";
-      return `${i + 1}. ${it.name} ×${it.qty} [${it.taste} · ${getSpiceLabel(it.spiceLevel)}]${hStr}`;
+      const itemFlavorMode = getFlavorModeForCartItem(it);
+      return `${i + 1}. ${it.name} ×${it.qty} [${it.taste} · ${getFlavorLabel(it.spiceLevel, itemFlavorMode)}]${hStr}`;
     }).join("\n");
 
     const baseUrl = window.location.href.split("?")[0];
@@ -8113,6 +8345,7 @@
           review: null
         };
         appState.orders.unshift(newOrd);
+        saveSharedOrderSnapshot(newOrd);
         appState.chefHasNewOrder = true;
         appState.cart = [];
         cartCouponDiscount = 0;
